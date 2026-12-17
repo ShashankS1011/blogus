@@ -1,0 +1,33 @@
+name: Dependency audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Export production dependencies (including every extra)
+        run: uv export --locked --no-dev --all-extras --format requirements-txt --output-file /tmp/requirements.txt
+      - name: Install audited dependency set
+        run: uv pip install --system -r /tmp/requirements.txt
+      - name: Audit known vulnerabilities
+        shell: bash
+        run: |
+          args=()
+          while IFS= read -r advisory; do
+            [[ -z "$advisory" || "$advisory" == #* ]] && continue
+            args+=(--ignore-vuln "$advisory")
+          done < .github/dependency-audit-allowlist.txt
+          uvx pip-audit --strict -r /tmp/requirements.txt "${args[@]}"
+      - name: Reject copyleft licenses
+        run: uvx --from pip-licenses pip-licenses --fail-on="GPL;AGPL"
