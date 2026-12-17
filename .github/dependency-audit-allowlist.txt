@@ -1,0 +1,3 @@
+# One GitHub advisory ID (for example, GHSA-xxxx-xxxx-xxxx) per line.
+# Every exception must be justified here and reviewed when the dependency changes.
+# No advisories are currently allowlisted.
