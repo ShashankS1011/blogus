@@ -79,3 +79,17 @@ workflow after adding it is safe. Pre-releases (`0.5.0rc1`) go to PyPI, the
 GitHub Release and ghcr.io only.
 
 By contributing you agree your work is released under the [MIT license](LICENSE).
+
+
+## Dependency and licence audit
+
+Run the same production dependency checks used by CI before proposing dependency changes:
+
+```sh
+uv export --locked --no-dev --all-extras --format requirements-txt --output-file /tmp/requirements.txt
+uv pip install --system -r /tmp/requirements.txt
+uvx pip-audit --strict -r /tmp/requirements.txt
+uvx --from pip-licenses pip-licenses --fail-on="GPL;AGPL"
+```
+
+The audit covers core dependencies and every optional extra, including `llm`. Any temporarily accepted vulnerability must be listed by advisory ID with a specific reason in `.github/dependency-audit-allowlist.txt`; never disable vulnerability checking globally. CI also checks licences and Dependabot monitors Python, uv, GitHub Actions and the packaging Dockerfile.
