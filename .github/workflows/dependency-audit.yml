@@ -29,5 +29,7 @@ jobs:
             args+=(--ignore-vuln "$advisory")
           done < .github/dependency-audit-allowlist.txt
           uvx pip-audit --strict -r /tmp/requirements.txt "${args[@]}"
+      - name: Install license checker into the audited environment
+        run: uv pip install --system pip-licenses
       - name: Reject copyleft licenses
-        run: uvx --from pip-licenses pip-licenses --fail-on="GPL;AGPL"
+        run: pip-licenses --fail-on="GPL;AGPL"
